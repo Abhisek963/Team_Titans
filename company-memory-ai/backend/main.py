@@ -1,0 +1,59 @@
+import sys
+from pathlib import Path
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+# Ensure app directory is on path for relative imports
+sys.path.append(str(Path(__file__).resolve().parent))
+
+from app.core.config import settings
+from app.api import (
+    auth,
+    dashboard,
+    upload,
+    chat,
+    github,
+    slack,
+    email,
+    graph,
+    search,
+    settings as app_settings,
+    users,
+)
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    version=settings.VERSION,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+)
+
+# CORS middleware for local development
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Healthcheck endpoint
+@app.get("/api/health", tags=["Health"])
+async def health_check():
+    return {"status": "healthy"}
+
+# Include all placeholder routers under /api
+app.include_router(auth.router, prefix=settings.API_V1_STR)
+app.include_router(dashboard.router, prefix=settings.API_V1_STR)
+app.include_router(upload.router, prefix=settings.API_V1_STR)
+app.include_router(chat.router, prefix=settings.API_V1_STR)
+app.include_router(github.router, prefix=settings.API_V1_STR)
+app.include_router(slack.router, prefix=settings.API_V1_STR)
+app.include_router(email.router, prefix=settings.API_V1_STR)
+app.include_router(graph.router, prefix=settings.API_V1_STR)
+app.include_router(search.router, prefix=settings.API_V1_STR)
+app.include_router(app_settings.router, prefix=settings.API_V1_STR)
+app.include_router(users.router, prefix=settings.API_V1_STR)
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
