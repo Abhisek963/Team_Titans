@@ -4,7 +4,7 @@ import MainLayout from '../layouts/MainLayout';
 
 import Login from '../pages/Login';
 import Register from '../pages/Register';
-import Dashboard from '../pages/Dashboard';
+import AIWorkspace from '../pages/AIWorkspace';
 import Chat from '../pages/Chat';
 import Upload from '../pages/Upload';
 import KnowledgeGraph from '../pages/KnowledgeGraph';
@@ -24,7 +24,7 @@ export default function AppRoutes() {
       {/* Main Layout Protected Routes Placeholder */}
       <Route element={<MainLayout />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<AIWorkspace />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/upload" element={<Upload />} />
         <Route path="/graph" element={<KnowledgeGraph />} />
