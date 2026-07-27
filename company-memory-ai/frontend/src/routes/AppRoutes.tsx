@@ -35,6 +35,7 @@ const AIWorkspacePage = lazy(() => import('../pages/AIWorkspace'));
 const IntelligenceCanvasPage = lazy(() => import('../pages/IntelligenceCanvas'));
 const KnowledgeGraphPage = lazy(() => import('../pages/KnowledgeGraph'));
 const GlobalSearchPage = lazy(() => import('../pages/GlobalSearch'));
+const ProjectsPage = lazy(() => import('../pages/Projects/ProjectsPage'));
 
 export function AppRoutes() {
   return (
@@ -80,6 +81,15 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<PageLoader />}>
               <KnowledgeGraphPage />
+            </Suspense>
+          }
+        />
+
+        <Route
+          path="/projects"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ProjectsPage />
             </Suspense>
           }
         />

@@ -7,20 +7,50 @@ export default function TopNavbar() {
 
   // Dynamic breadcrumb labels based on active route
   const getBreadcrumbs = () => {
-    if (location.pathname === '/graph') {
-      return (
-        <>
-          <span className="text-gray-400 font-medium">OmniMemory</span>
-          <ChevronRight className="h-4 w-4 text-gray-300 shrink-0" />
-          <span className="text-gray-900 font-semibold">Knowledge Graph</span>
-        </>
-      );
+    const base = <span className="text-gray-400 font-medium">OmniMemory</span>;
+    const divider = <ChevronRight className="h-4 w-4 text-gray-300 shrink-0" />;
+    
+    let pageLabel = 'Overview';
+    let customBase = null;
+
+    switch (location.pathname) {
+      case '/dashboard':
+        pageLabel = 'AI Workspace';
+        break;
+      case '/graph':
+        pageLabel = 'Knowledge Graph';
+        break;
+      case '/projects':
+        pageLabel = 'Projects';
+        break;
+      case '/search':
+        pageLabel = 'Search';
+        break;
+      case '/profile':
+        pageLabel = 'People';
+        break;
+      case '/integrations':
+        pageLabel = 'Integrations';
+        break;
+      case '/settings':
+        pageLabel = 'Settings';
+        break;
+      case '/chat':
+        pageLabel = 'Insights';
+        break;
+      case '/admin':
+        pageLabel = 'Activity';
+        break;
+      default:
+        customBase = <span className="text-gray-400 font-medium">Knowledge Hub</span>;
+        pageLabel = 'Overview';
     }
+
     return (
       <>
-        <span className="text-gray-400 font-medium">Knowledge Hub</span>
-        <ChevronRight className="h-4 w-4 text-gray-300 shrink-0" />
-        <span className="text-gray-900 font-semibold">Overview</span>
+        {customBase || base}
+        {divider}
+        <span className="text-gray-900 font-semibold">{pageLabel}</span>
       </>
     );
   };
