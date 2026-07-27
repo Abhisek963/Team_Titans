@@ -13,6 +13,7 @@ import Integrations from '../pages/Integrations';
 import Profile from '../pages/Profile';
 import Settings from '../pages/Settings';
 import Admin from '../pages/Admin';
+import ProjectsPage from '../pages/Projects/ProjectsPage';
 
 export default function AppRoutes() {
   return (
@@ -27,6 +28,7 @@ export default function AppRoutes() {
         <Route path="/dashboard" element={<AIWorkspace />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/upload" element={<Upload />} />
+        <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/graph" element={<KnowledgeGraph />} />
         <Route path="/search" element={<Search />} />
         <Route path="/integrations" element={<Integrations />} />

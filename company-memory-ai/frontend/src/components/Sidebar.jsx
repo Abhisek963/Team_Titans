@@ -19,7 +19,7 @@ export default function Sidebar() {
     { name: 'AI Workspace', path: '/dashboard', icon: Home },
     { name: 'Search Knowledge', path: '/search', icon: Search },
     { name: 'Knowledge Graph', path: '/graph', icon: Network },
-    { name: 'Projects', path: '/upload', icon: Folder },
+    { name: 'Projects', path: '/projects', icon: Folder },
     { name: 'People', path: '/profile', icon: Users },
     { name: 'Sources', path: '/integrations', icon: FileText },
     { name: 'Insights', path: '/chat', icon: Lightbulb },

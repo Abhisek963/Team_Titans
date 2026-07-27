@@ -5,12 +5,12 @@ import Sidebar from '../components/Sidebar';
 
 export default function MainLayout() {
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex h-screen w-screen overflow-hidden bg-white">
       {/* Narrow vertical navigation */}
       <Sidebar />
 
       {/* Main workspace container */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* Horizontal navbar with breadcrumbs & profile */}
         <TopNavbar />
 
