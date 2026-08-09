@@ -8,7 +8,9 @@ sys.path.append(str(Path(__file__).resolve().parent))
 
 from contextlib import asynccontextmanager
 from app.core.config import settings
-from app.database.database import close_neo4j_driver
+from app.database.database import Base, engine, close_neo4j_driver
+import app.models  # Registers ORM models with Base.metadata
+
 from app.api import (
     auth,
     dashboard,
@@ -25,6 +27,11 @@ from app.api import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Initialize database tables if connected
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as e:
+        print(f"Startup DB initialization notice: {e}")
     yield
     close_neo4j_driver()
 
