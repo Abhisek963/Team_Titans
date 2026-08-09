@@ -6,7 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 # Ensure app directory is on path for relative imports
 sys.path.append(str(Path(__file__).resolve().parent))
 
+from contextlib import asynccontextmanager
 from app.core.config import settings
+from app.database.database import close_neo4j_driver
 from app.api import (
     auth,
     dashboard,
@@ -21,10 +23,16 @@ from app.api import (
     users,
 )
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    close_neo4j_driver()
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
 )
 
 # CORS middleware for local development

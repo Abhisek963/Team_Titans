@@ -43,6 +43,7 @@ Thumbs.db
 chroma_data/
 neo4j_data/
 postgres_data/
+backend/data/chromadb/
 
 # Logs
 *.log
