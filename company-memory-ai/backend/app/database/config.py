@@ -1,9 +1,10 @@
-# Database configuration settings placeholder
+# Database configuration settings module
 
 from app.core.config import settings
 
 POSTGRES_CONFIG = {
     "url": settings.DATABASE_URL,
+    "pool_pre_ping": True,
 }
 
 NEO4J_CONFIG = {
@@ -14,3 +15,4 @@ NEO4J_CONFIG = {
 CHROMA_CONFIG = {
     "path": settings.CHROMA_PATH,
 }
+

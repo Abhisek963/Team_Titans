@@ -54,7 +54,7 @@ services:
     image: chromadb/chroma:latest
     container_name: company_memory_chroma
     ports:
-      - "8000:8000" # Reserved for Chroma backend service if isolated
+      - "8001:8000" # Mapped to host port 8001 to resolve port conflict with FastAPI backend (8000)
     volumes:
       - chroma_data:/chroma/chroma
 

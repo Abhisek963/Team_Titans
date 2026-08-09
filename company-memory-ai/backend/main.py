@@ -6,7 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 # Ensure app directory is on path for relative imports
 sys.path.append(str(Path(__file__).resolve().parent))
 
+from contextlib import asynccontextmanager
 from app.core.config import settings
+from app.database.database import Base, engine, close_neo4j_driver
+import app.models  # Registers ORM models with Base.metadata
+
 from app.api import (
     auth,
     dashboard,
@@ -21,10 +25,21 @@ from app.api import (
     users,
 )
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Initialize database tables if connected
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as e:
+        print(f"Startup DB initialization notice: {e}")
+    yield
+    close_neo4j_driver()
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan,
 )
 
 # CORS middleware for local development
