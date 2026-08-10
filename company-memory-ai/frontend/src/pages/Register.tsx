@@ -1,15 +1,8 @@
-<<<<<<< HEAD
-import React from 'react';
-import { Link } from 'react-router-dom';
-import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
-=======
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Brain, Eye, EyeOff, Loader2, UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
->>>>>>> origin/main
 
 export function Register() {
   const navigate = useNavigate();
@@ -77,45 +70,6 @@ export function Register() {
   };
 
   return (
-<<<<<<< HEAD
-    <div className="min-h-screen flex items-center justify-center bg-gray-50/50 p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
-        <h1 className="text-2xl font-extrabold text-center text-gray-900 mb-2 select-none tracking-tight">
-          Register
-        </h1>
-        <p className="text-center text-gray-500 text-xs mb-6 select-none font-semibold uppercase tracking-wider">
-          Create your OmniMemory account
-        </p>
-
-        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-          <Input
-            label="Full Name"
-            type="text"
-            placeholder="John Doe"
-            disabled
-          />
-          <Input
-            label="Email Address"
-            type="email"
-            placeholder="developer@company.com"
-            disabled
-          />
-          <Input
-            label="Password"
-            type="password"
-            placeholder="••••••••"
-            disabled
-          />
-          
-          <div className="pt-2">
-            <Link to="/dashboard" className="w-full block">
-              <Button fullWidth>
-                Create Account
-              </Button>
-            </Link>
-          </div>
-        </form>
-=======
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 p-4">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-violet-600/20 rounded-full blur-3xl" />
@@ -130,7 +84,6 @@ export function Register() {
           <h1 className="text-2xl font-bold text-white">Company Memory Recovery</h1>
           <p className="text-sm text-slate-400 mt-1">Join your organization's knowledge platform</p>
         </div>
->>>>>>> origin/main
 
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-700/60 rounded-2xl p-8 shadow-2xl">
           <h2 className="text-lg font-semibold text-white mb-1">Create your account</h2>

@@ -1,14 +1,7 @@
-<<<<<<< HEAD
-import React from 'react';
-import { Link } from 'react-router-dom';
-import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
-=======
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Brain, Eye, EyeOff, Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
 import { fetchApi } from '../services/api';
->>>>>>> origin/main
 
 export function Login() {
   const navigate = useNavigate();
@@ -55,39 +48,6 @@ export function Login() {
   };
 
   return (
-<<<<<<< HEAD
-    <div className="min-h-screen flex items-center justify-center bg-gray-50/50 p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
-        <h1 className="text-2xl font-extrabold text-center text-gray-900 mb-2 select-none tracking-tight">
-          Login
-        </h1>
-        <p className="text-center text-gray-500 text-xs mb-6 select-none font-semibold uppercase tracking-wider">
-          Access OmniMemory Company Memory
-        </p>
-
-        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-          <Input
-            label="Email Address"
-            type="email"
-            placeholder="developer@company.com"
-            disabled
-          />
-          <Input
-            label="Password"
-            type="password"
-            placeholder="••••••••"
-            disabled
-          />
-          
-          <div className="pt-2">
-            <Link to="/dashboard" className="w-full block">
-              <Button fullWidth>
-                Sign In
-              </Button>
-            </Link>
-          </div>
-        </form>
-=======
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 p-4">
       {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -104,7 +64,6 @@ export function Login() {
           <h1 className="text-2xl font-bold text-white">Company Memory Recovery</h1>
           <p className="text-sm text-slate-400 mt-1">AI-powered institutional knowledge platform</p>
         </div>
->>>>>>> origin/main
 
         {/* Card */}
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-700/60 rounded-2xl p-8 shadow-2xl">

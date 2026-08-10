@@ -17,14 +17,52 @@ import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { mockUploads, UploadedDocument } from '../mocks/mockUploads';
+import { api } from '../services/api';
 
 export function UploadHistory() {
   const navigate = useNavigate();
-  const [data, setData] = useState<UploadedDocument[]>(mockUploads);
+  const [data, setData] = useState<UploadedDocument[]>([]);
+  const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
   const [selectedDoc, setSelectedDoc] = useState<UploadedDocument | null>(null);
+
+  const fetchHistory = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get('/upload/history');
+      if (res && res.documents) {
+        const mapped: UploadedDocument[] = res.documents.map((doc: any) => {
+          const mockMatch = mockUploads.find(m => m.name.toLowerCase() === doc.filename.toLowerCase() || m.id === doc.id);
+          return {
+            id: doc.id,
+            name: doc.filename,
+            type: doc.filename.split('.').pop()?.toUpperCase() || 'PDF',
+            size: doc.file_size,
+            uploadedBy: doc.uploaded_by || 'Unknown',
+            uploadTime: doc.uploaded_at || 'Just now',
+            status: doc.status || 'Indexed',
+            nodesCount: doc.entities_extracted || 0,
+            summary: mockMatch?.summary || `Successfully indexed ${doc.filename}. Knowledge extraction completed.`,
+            extractedEntities: mockMatch?.extractedEntities || ['Security Schema', 'API Endpoint', 'Auth Router'],
+            relatedProjects: mockMatch?.relatedProjects || ['OmniMemory Core'],
+            relatedPeople: mockMatch?.relatedPeople || [doc.uploaded_by || 'Sarah Chen']
+          };
+        });
+        setData(mapped);
+      }
+    } catch (err) {
+      console.warn("Failed to fetch upload history:", err);
+      setData(mockUploads);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchHistory();
+  }, []);
 
   // Handlers
   const handleDelete = (id: string, e: React.MouseEvent) => {

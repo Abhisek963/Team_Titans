@@ -70,3 +70,30 @@ async def get_full_graph(
     """Retrieves complete graph structure (nodes and edges) for UI graph visualization."""
     data = graph_builder.get_graph_data(limit=limit)
     return data
+
+
+@router.get("/status")
+async def get_graph_status():
+    """
+    Probes Neo4j connectivity and returns whether the graph is live or
+    running on fallback mock data. The frontend uses this to show an
+    honest connection indicator in the Knowledge Graph UI.
+    """
+    from app.database.database import get_neo4j_driver
+    from neo4j.exceptions import ServiceUnavailable, Neo4jError
+    try:
+        driver = get_neo4j_driver()
+        with driver.session() as session:
+            session.run("RETURN 1").single()
+        return {
+            "status": "live",
+            "connected": True,
+            "message": "Neo4j is connected and serving real graph data.",
+        }
+    except (ServiceUnavailable, Neo4jError, Exception) as e:
+        return {
+            "status": "fallback",
+            "connected": False,
+            "message": "Neo4j is unavailable. Displaying mock graph data for demo purposes.",
+        }
+

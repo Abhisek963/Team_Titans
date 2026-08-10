@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bell,
   Check,
@@ -12,10 +12,56 @@ import {
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import { mockNotifications, NotificationItem } from '../mocks/mockNotifications';
+import { api } from '../services/api';
 
 export function Notifications() {
-  const [notifications, setNotifications] = useState<NotificationItem[]>(mockNotifications);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'mention' | 'alert' | 'system'>('all');
+  const [loading, setLoading] = useState(false);
+
+  const fetchNotifications = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get('/notifications');
+      if (res && res.notifications) {
+        const mapped: NotificationItem[] = res.notifications.map((notif: any) => {
+          let type: NotificationItem['type'] = 'system';
+          let category: NotificationItem['category'] = 'system';
+
+          if (notif.type === 'warning') {
+            type = 'alert';
+            category = 'alert';
+          } else if (notif.type === 'success') {
+            type = 'success';
+            category = 'system';
+          } else if (notif.type === 'info') {
+            type = 'mention';
+            category = 'mention';
+          }
+
+          return {
+            id: notif.id,
+            title: notif.title,
+            description: notif.message,
+            timestamp: notif.created_at,
+            read: notif.read,
+            type,
+            category
+          };
+        });
+        setNotifications(mapped);
+      }
+    } catch (err) {
+      console.warn("Failed to fetch notifications from backend, using default list:", err);
+      setNotifications(mockNotifications);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+  }, []);
 
   const handleMarkAsRead = (id: string) => {
     setNotifications(prev =>

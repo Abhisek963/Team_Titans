@@ -23,6 +23,7 @@ from app.api import (
     search,
     settings as app_settings,
     users,
+    projects,
 )
 
 @asynccontextmanager
@@ -86,6 +87,7 @@ for prefix in [settings.API_V1_STR, "/api"]:
     app.include_router(search.router, prefix=prefix)
     app.include_router(app_settings.router, prefix=prefix)
     app.include_router(users.router, prefix=prefix)
+    app.include_router(projects.router, prefix=prefix)
 
 
 # Aliases for root endpoint mapping

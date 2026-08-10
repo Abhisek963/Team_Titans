@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Github,
   Slack,
@@ -10,15 +10,58 @@ import {
   Radio,
   UserPlus,
   RefreshCw,
-  Compass
+  Compass,
+  Mail
 } from 'lucide-react';
 import Badge from '../components/ui/Badge';
 import { mockActivity, ActivityEvent } from '../mocks/mockActivity';
+import { api } from '../services/api';
 
 export function Activity() {
+  const [events, setEvents] = useState<ActivityEvent[]>([]);
   const [filter, setFilter] = useState<'all' | 'github' | 'slack' | 'document' | 'project' | 'people' | 'ai'>('all');
+  const [loading, setLoading] = useState(false);
 
-  const filteredEvents = mockActivity.filter(event => {
+  const fetchActivities = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get('/activity');
+      if (res && res.activities) {
+        const mapped: ActivityEvent[] = res.activities.map((act: any) => {
+          const cat = act.category?.toLowerCase() || 'project';
+          let type: ActivityEvent['type'] = 'project';
+          if (cat === 'commit' || cat === 'github') type = 'github';
+          else if (cat === 'discussion' || cat === 'slack') type = 'slack';
+          else if (cat === 'upload' || cat === 'document') type = 'document';
+          else if (cat === 'email') type = 'document';
+          else if (cat === 'ai') type = 'ai';
+          else if (cat === 'people') type = 'people';
+
+          return {
+            id: act.id,
+            title: act.title,
+            description: act.detail || act.description,
+            timestamp: new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' today',
+            type: type,
+            source: act.source || 'System',
+            person: act.user || 'System'
+          };
+        });
+        setEvents(mapped);
+      }
+    } catch (err) {
+      console.warn("Failed to fetch activity logs, using fallback data:", err);
+      setEvents(mockActivity);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchActivities();
+  }, []);
+
+  const filteredEvents = events.filter(event => {
     if (filter === 'all') return true;
     return event.type === filter;
   });

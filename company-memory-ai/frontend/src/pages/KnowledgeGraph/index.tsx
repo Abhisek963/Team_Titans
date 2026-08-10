@@ -14,6 +14,7 @@ export function KnowledgeGraphPage() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>('auth-service-core');
   const [isDetailsOpen, setIsDetailsOpen] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [graphStatus, setGraphStatus] = useState<'live' | 'fallback' | 'checking'>('checking');
 
   const [activeFilters, setActiveFilters] = useState<Record<NodeType, boolean>>({
     project: true,
@@ -26,7 +27,17 @@ export function KnowledgeGraphPage() {
   // Fetch live Neo4j graph data from backend
   useEffect(() => {
     fetchGraphData();
+    probeGraphStatus();
   }, []);
+
+  const probeGraphStatus = async () => {
+    try {
+      const res = await api.get('/graph/status');
+      setGraphStatus(res?.connected ? 'live' : 'fallback');
+    } catch {
+      setGraphStatus('fallback');
+    }
+  };
 
   const fetchGraphData = async () => {
     setLoading(true);
@@ -105,8 +116,21 @@ export function KnowledgeGraphPage() {
       <div className="flex-1 relative h-full bg-[#f8fafc] border-r border-slate-200">
         
         {/* Top-left Filters Toolbar */}
-        <div className="absolute top-4 left-4 z-10">
+        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
           <Filters activeFilters={activeFilters} onToggle={handleToggleFilter} />
+          {/* Neo4j connection status banner */}
+          {graphStatus === 'live' && (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-100 rounded-lg text-[10px] font-semibold text-emerald-700 shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Neo4j Live
+            </div>
+          )}
+          {graphStatus === 'fallback' && (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-lg text-[10px] font-semibold text-amber-700 shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              Demo data — Neo4j offline
+            </div>
+          )}
         </div>
 
         {/* Legend Panel (Bottom-left) */}

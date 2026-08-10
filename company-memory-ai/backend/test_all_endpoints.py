@@ -23,12 +23,15 @@ endpoints_to_test = [
     ("POST", "/email/connect", {"server": "imap.vibeforge.ai"}, "Email Connect"),
     ("POST", "/email/sync", {"folder": "Engineering-Discussions"}, "Email Sync"),
     ("GET", "/graph", None, "Knowledge Graph Overview"),
+    ("GET", "/graph/status", None, "Graph Connection Status"),
     ("GET", "/search?q=auth", None, "Global Search GET Query"),
     ("POST", "/search/", {"q": "jwt", "category": "all"}, "Global Search POST Query"),
     ("POST", "/search", {"query": "database", "category": "commits"}, "Global Search POST Query (No Slash)"),
     ("GET", "/settings", None, "Get Settings"),
     ("PUT", "/settings", {"company_name": "Vibeforge AI"}, "Update Settings"),
     ("GET", "/users", None, "Admin Get Users"),
+    ("GET", "/projects", None, "Projects List"),
+    ("GET", "/projects/neural-sync-v4", None, "Project Detail"),
 ]
 
 

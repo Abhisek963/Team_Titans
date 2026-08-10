@@ -1,0 +1,44 @@
+services:
+  # ── Backend API (FastAPI / Uvicorn) ──────────────────────────────────────
+  - type: web
+    name: team-titans-backend
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    rootDir: backend
+    healthCheckPath: /api/health
+    envVars:
+      # ── Database ──────────────────────────────────────────────────────────
+      - key: DATABASE_URL
+        value: sqlite:///./company_memory.db   # SQLite fallback for free tier
+      # ── Graph Database ────────────────────────────────────────────────────
+      - key: NEO4J_URI
+        value: bolt://localhost:7687
+      - key: NEO4J_USERNAME
+        value: neo4j
+      - key: NEO4J_PASSWORD
+        value: password_here
+      # ── Vector Database ───────────────────────────────────────────────────
+      - key: CHROMA_PATH
+        value: ./data/chromadb
+      # ── Security ──────────────────────────────────────────────────────────
+      - key: SECRET_KEY
+        generateValue: true
+      # ── AI (set via Render dashboard — do NOT put real keys here) ─────────
+      - key: OPENAI_API_KEY
+        value: ""
+      - key: GEMINI_API_KEY
+        value: ""
+      # ── Integrations (set via Render dashboard) ───────────────────────────
+      - key: GITHUB_TOKEN
+        value: ""
+      - key: SLACK_TOKEN
+        value: ""
+      - key: EMAIL_SERVER
+        value: ""
+      - key: EMAIL_USER
+        value: ""
+      - key: EMAIL_PASS
+        value: ""
