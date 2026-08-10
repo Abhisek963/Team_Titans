@@ -1,47 +1,40 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Button from '../components/ui/Button';
+import Input from '../components/ui/Input';
 
 export function Login() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-150 p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-md p-8 border border-gray-200">
-        <h1 className="text-2xl font-bold text-center text-gray-900 mb-2 select-none">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50/50 p-4">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
+        <h1 className="text-2xl font-extrabold text-center text-gray-900 mb-2 select-none tracking-tight">
           Login
         </h1>
-        <p className="text-center text-gray-500 text-sm mb-6 select-none">
-          Access your Company Memory Recovery platform
+        <p className="text-center text-gray-500 text-xs mb-6 select-none font-semibold uppercase tracking-wider">
+          Access OmniMemory Company Memory
         </p>
 
         <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-          <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">
-              Email Address
-            </label>
-            <input
-              type="email"
-              placeholder="developer@company.com"
-              className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              disabled
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">
-              Password
-            </label>
-            <input
-              type="password"
-              placeholder="••••••••"
-              className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              disabled
-            />
-          </div>
+          <Input
+            label="Email Address"
+            type="email"
+            placeholder="developer@company.com"
+            disabled
+          />
+          <Input
+            label="Password"
+            type="password"
+            placeholder="••••••••"
+            disabled
+          />
           
-          <Link
-            to="/dashboard"
-            className="w-full inline-block text-center py-2.5 px-4 bg-[#0066fe] hover:bg-[#0058e0] text-white font-semibold rounded-lg transition-colors text-xs uppercase tracking-wider shadow-sm"
-          >
-            Sign In
-          </Link>
+          <div className="pt-2">
+            <Link to="/dashboard" className="w-full block">
+              <Button fullWidth>
+                Sign In
+              </Button>
+            </Link>
+          </div>
         </form>
 
         <div className="mt-6 text-center text-xs text-gray-500 select-none">

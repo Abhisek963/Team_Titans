@@ -29,6 +29,12 @@ export function AppLayout() {
 
   const getBreadcrumbs = (): BreadcrumbPath[] => {
     const base = { label: 'OmniMemory', url: '/' };
+    
+    // Dynamic project details check
+    if (location.pathname.startsWith('/projects/') && location.pathname !== '/projects') {
+      return [base, { label: 'Projects', url: '/projects' }, { label: 'Project Details' }];
+    }
+
     switch (location.pathname) {
       case '/search':
         return [base, { label: 'Search' }];
@@ -43,9 +49,21 @@ export function AppLayout() {
       case '/people':
         return [base, { label: 'People' }];
       case '/integrations':
-        return [base, { label: 'Integrations' }];
+        return [base, { label: 'Sources' }];
+      case '/upload':
+        return [base, { label: 'Upload Knowledge' }];
+      case '/upload/history':
+        return [base, { label: 'Upload Knowledge', url: '/upload' }, { label: 'History' }];
+      case '/activity':
+        return [base, { label: 'Activity' }];
+      case '/notifications':
+        return [base, { label: 'Notifications' }];
+      case '/profile':
+        return [base, { label: 'Profile' }];
       case '/settings':
         return [base, { label: 'Settings' }];
+      case '/admin':
+        return [base, { label: 'Team' }];
       default:
         return [base];
     }

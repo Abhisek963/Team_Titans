@@ -99,7 +99,11 @@ export function ProjectCard({ project, onAskAI }: ProjectCardProps) {
         {/* Top Header Row: Name, Status Badge, Contributors, and More Menu */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2 min-w-0 max-w-[70%]">
-            <h3 className="text-[14px] font-bold text-gray-900 truncate leading-none" title={project.name}>
+            <h3
+              onClick={() => navigate(`/projects/${project.id}`)}
+              className="text-[14px] font-bold text-gray-900 truncate leading-none cursor-pointer hover:text-[#0066fe] transition-colors"
+              title={project.name}
+            >
               {project.name}
             </h3>
             <div className="shrink-0 leading-none flex items-center">

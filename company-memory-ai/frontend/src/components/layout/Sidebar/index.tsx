@@ -1,5 +1,4 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 import {
   Cpu,
   Search,
@@ -10,7 +9,10 @@ import {
   Blocks,
   Settings,
   LogOut,
-  User2
+  User2,
+  Upload,
+  History,
+  Shield
 } from 'lucide-react';
 
 // Static styling constants to prevent allocation on re-render frames
@@ -36,6 +38,9 @@ const defaultSidebarItems: SidebarConfigItem[] = [
   { name: 'Projects', path: '/projects', icon: FolderClosed },
   { name: 'People', path: '/people', icon: Users },
   { name: 'Integrations', path: '/integrations', icon: Blocks },
+  { name: 'Upload', path: '/upload', icon: Upload },
+  { name: 'Activity', path: '/activity', icon: History },
+  { name: 'Team', path: '/admin', icon: Shield },
   { name: 'Settings', path: '/settings', icon: Settings },
 ];
 
@@ -79,21 +84,21 @@ export function Sidebar({ items = defaultSidebarItems }: SidebarProps) {
       {/* User profile section */}
       <div className="flex flex-col w-full border-t border-[#e5e7eb] pt-4 px-2 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center min-w-0">
+          <Link to="/profile" className="flex items-center min-w-0 group/profile cursor-pointer">
             {/* Blue profile avatar */}
-            <div className="h-8 w-8 rounded-full bg-[#0066fe] flex items-center justify-center text-white shrink-0 shadow-sm">
+            <div className="h-8 w-8 rounded-full bg-[#0066fe] group-hover/profile:bg-[#0058e0] flex items-center justify-center text-white shrink-0 shadow-sm transition-colors">
               <User2 className="h-4.5 w-4.5" />
             </div>
             
             <div className="ml-0 group-hover/sidebar:ml-3 opacity-0 group-hover/sidebar:opacity-100 w-0 group-hover/sidebar:w-auto overflow-hidden whitespace-nowrap transition-all duration-300 flex flex-col min-w-0 select-none">
-              <span className="text-xs font-bold text-gray-900 truncate leading-none mb-0.5">
+              <span className="text-xs font-bold text-gray-900 group-hover/profile:text-[#0066fe] truncate leading-none mb-0.5 transition-colors">
                 Admin
               </span>
               <span className="text-[8px] font-bold text-gray-400 tracking-wider uppercase leading-none">
                 ENTERPRISE
               </span>
             </div>
-          </div>
+          </Link>
 
           {/* Logout button */}
           <button
