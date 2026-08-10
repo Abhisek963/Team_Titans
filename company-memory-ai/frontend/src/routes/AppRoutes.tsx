@@ -9,12 +9,7 @@ import Register from '../pages/Register';
 
 // Protected pages stubs
 import Chat from '../pages/Chat';
-import Upload from '../pages/Upload';
 import Search from '../pages/Search';
-import Integrations from '../pages/Integrations';
-import Profile from '../pages/Profile';
-import Settings from '../pages/Settings';
-import Admin from '../pages/Admin';
 
 // Page Loader Skeleton placeholder
 function PageLoader() {
@@ -37,6 +32,17 @@ const KnowledgeGraphPage = lazy(() => import('../pages/KnowledgeGraph'));
 const GlobalSearchPage = lazy(() => import('../pages/GlobalSearch'));
 const ProjectsPage = lazy(() => import('../pages/Projects/ProjectsPage'));
 const PeoplePage = lazy(() => import('../pages/People/PeoplePage'));
+
+// New lazy loaded pages
+const IntegrationsPage = lazy(() => import('../pages/Integrations'));
+const UploadPage = lazy(() => import('../pages/Upload'));
+const UploadHistoryPage = lazy(() => import('../pages/UploadHistory'));
+const ActivityPage = lazy(() => import('../pages/Activity'));
+const NotificationsPage = lazy(() => import('../pages/Notifications'));
+const ProfilePage = lazy(() => import('../pages/Profile'));
+const SettingsPage = lazy(() => import('../pages/Settings'));
+const AdminPage = lazy(() => import('../pages/Admin'));
+const ProjectDetailsPage = lazy(() => import('../pages/Projects/ProjectDetails'));
 
 
 export function AppRoutes() {
@@ -108,11 +114,80 @@ export function AppRoutes() {
 
         {/* Dynamic fallback stubs */}
         <Route path="/chat" element={<Chat />} />
-        <Route path="/upload" element={<Upload />} />
-        <Route path="/integrations" element={<Integrations />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/admin" element={<Admin />} />
+
+        {/* Suspense wrapped implemented views */}
+        <Route
+          path="/integrations"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <IntegrationsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/upload"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <UploadPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/upload/history"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <UploadHistoryPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/activity"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ActivityPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/notifications"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <NotificationsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ProfilePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <SettingsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AdminPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/projects/:id"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <ProjectDetailsPage />
+            </Suspense>
+          }
+        />
 
         {/* Fallback routes redirects */}
         <Route path="*" element={<Navigate to="/search" replace />} />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Bell, HelpCircle, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Breadcrumbs, { BreadcrumbPath } from '../Breadcrumbs';
 
 interface TopNavbarProps {
@@ -44,10 +45,14 @@ export function TopNavbar({
         {/* Action icons */}
         <div className="flex items-center space-x-2">
           {/* Notification bell */}
-          <button className="p-1.5 hover:bg-gray-50 rounded-lg text-gray-400 hover:text-gray-700 relative transition-all duration-150">
+          <Link
+            to="/notifications"
+            className="p-1.5 hover:bg-gray-50 rounded-lg text-gray-400 hover:text-gray-700 relative transition-all duration-150"
+            title="Notifications"
+          >
             <Bell className="h-5 w-5 stroke-[2]" />
             <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-[#0066fe] rounded-full ring-2 ring-white" />
-          </button>
+          </Link>
 
           {/* Help Center */}
           <button className="p-1.5 hover:bg-gray-50 rounded-lg text-gray-400 hover:text-gray-700 transition-all duration-150">
