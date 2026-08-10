@@ -29,11 +29,15 @@ from app.api import (
 async def lifespan(app: FastAPI):
     # Initialize database tables if connected
     try:
-        Base.metadata.create_all(bind=engine)
+        if engine:
+            Base.metadata.create_all(bind=engine)
     except Exception as e:
         print(f"Startup DB initialization notice: {e}")
     yield
-    close_neo4j_driver()
+    try:
+        close_neo4j_driver()
+    except Exception:
+        pass
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -56,7 +60,7 @@ app.add_middleware(
 async def health_check():
     return {"status": "healthy"}
 
-# Include all placeholder routers under /api
+# Include all feature routers under /api/v1
 app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(dashboard.router, prefix=settings.API_V1_STR)
 app.include_router(upload.router, prefix=settings.API_V1_STR)
@@ -68,6 +72,15 @@ app.include_router(graph.router, prefix=settings.API_V1_STR)
 app.include_router(search.router, prefix=settings.API_V1_STR)
 app.include_router(app_settings.router, prefix=settings.API_V1_STR)
 app.include_router(users.router, prefix=settings.API_V1_STR)
+
+# Aliases for root endpoint mapping
+@app.get(f"{settings.API_V1_STR}/activity", tags=["Dashboard & Feed"])
+async def root_activity_alias():
+    return await dashboard.get_activity_feed()
+
+@app.get(f"{settings.API_V1_STR}/notifications", tags=["Dashboard & Feed"])
+async def root_notifications_alias():
+    return await dashboard.get_notifications()
 
 if __name__ == "__main__":
     import uvicorn
