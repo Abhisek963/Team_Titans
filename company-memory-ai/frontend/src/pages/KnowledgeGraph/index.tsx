@@ -1,16 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { mockNodes, mockLinks } from '../../mocks/mockGraph';
-import { mockNodeDetails } from '../../services/mockData'; // node profiles metadata
-import { GraphNode, NodeType } from '../../types';
+import { mockNodeDetails } from '../../services/mockData';
+import { GraphNode, GraphLink, NodeType } from '../../types';
 import KnowledgeGraphCanvas from '../../components/graph/KnowledgeGraph';
 import Filters from '../../components/graph/Filters';
 import Legend from '../../components/graph/Legend';
 import NodeDetails from '../../components/graph/NodeDetails';
+import api from '../../services/api';
 
 export function KnowledgeGraphPage() {
   const [nodes, setNodes] = useState<GraphNode[]>(mockNodes);
+  const [links, setLinks] = useState<GraphLink[]>(mockLinks);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>('auth-service-core');
   const [isDetailsOpen, setIsDetailsOpen] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const [activeFilters, setActiveFilters] = useState<Record<NodeType, boolean>>({
     project: true,
@@ -20,7 +23,48 @@ export function KnowledgeGraphPage() {
     decision: true
   });
 
-  // Listen for global custom event selection triggers (e.g. from CommandBar search)
+  // Fetch live Neo4j graph data from backend
+  useEffect(() => {
+    fetchGraphData();
+  }, []);
+
+  const fetchGraphData = async () => {
+    setLoading(true);
+    try {
+      const data = await api.get('/graph');
+      if (data && data.nodes && data.nodes.length > 0) {
+        // Map backend graph structure to frontend GraphNode schema
+        const fetchedNodes: GraphNode[] = data.nodes.map((n: any, idx: number) => ({
+          id: n.id || `node-${idx}`,
+          label: n.name || n.properties?.name || n.properties?.title || n.id,
+          type: (n.label?.toLowerCase() || n.type?.toLowerCase() || 'repo') as NodeType,
+          val: n.val || 15,
+          color: n.color || '#0066fe',
+          x: (idx % 4) * 200 + 100,
+          y: Math.floor(idx / 4) * 150 + 100,
+        }));
+
+        const fetchedLinks: GraphLink[] = (data.edges || data.relationships || []).map((e: any, idx: number) => ({
+          source: e.source || e.from,
+          target: e.target || e.to,
+          type: e.type || e.rel || 'CONNECTED_TO',
+        }));
+
+        if (fetchedNodes.length > 0) {
+          setNodes(fetchedNodes);
+        }
+        if (fetchedLinks.length > 0) {
+          setLinks(fetchedLinks);
+        }
+      }
+    } catch (e) {
+      // Fallback to mockNodes/mockLinks
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Listen for global custom event selection triggers
   useEffect(() => {
     const handleSelectEvent = (e: Event) => {
       const customEvent = e as CustomEvent<{ nodeId: string }>;
@@ -58,28 +102,22 @@ export function KnowledgeGraphPage() {
     <div className="h-full flex flex-col lg:flex-row min-w-0 overflow-hidden select-none bg-white relative">
       
       {/* 1. SVG Graph Work Area (Left/Center) */}
-      <div className="flex-1 min-w-0 h-[60vh] lg:h-full relative p-4 bg-white flex flex-col justify-between">
+      <div className="flex-1 relative h-full bg-[#f8fafc] border-r border-slate-200">
         
-        {/* Floating filters overlay */}
-        <div className="absolute top-6 left-6 z-10 flex flex-col space-y-4">
-          <Filters
-            activeFilters={activeFilters}
-            onToggleFilter={handleToggleFilter}
-          />
+        {/* Top-left Filters Toolbar */}
+        <div className="absolute top-4 left-4 z-10">
+          <Filters activeFilters={activeFilters} onToggle={handleToggleFilter} />
         </div>
 
-        {/* Real-time status pulse indicator (bottom-left) */}
-        <div className="absolute bottom-6 left-6 z-10 flex items-center space-x-2 bg-white/90 backdrop-blur-sm border border-[#e5e7eb] rounded-lg px-3 py-1.5 shadow-sm">
-          <span className="h-1.5 w-6 rounded bg-[#0066fe] animate-[pulse_1.5s_ease-in-out_infinite]" />
-          <span className="text-[9.5px] font-bold text-gray-500 uppercase tracking-wider pl-0.5">
-            Real-Time Indexing...
-          </span>
+        {/* Legend Panel (Bottom-left) */}
+        <div className="absolute bottom-4 left-4 z-10">
+          <Legend />
         </div>
 
-        {/* Core Canvas */}
+        {/* Main Canvas SVG visualization */}
         <KnowledgeGraphCanvas
           nodes={nodes}
-          links={mockLinks}
+          links={links}
           selectedNodeId={selectedNodeId}
           onSelectNode={handleSelectNode}
           activeFilters={activeFilters}
@@ -87,27 +125,16 @@ export function KnowledgeGraphPage() {
         />
       </div>
 
-      {/* 2. Side Details drawer (Right) */}
-      <div
-        className={`w-full lg:w-96 shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-[#e5e7eb] h-[40vh] lg:h-full transition-all duration-200 ease-in-out overflow-hidden flex flex-col justify-between ${
-          isDetailsOpen ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0 lg:w-0 border-l-0'
-        }`}
-      >
-        <div className="flex-1 overflow-hidden">
+      {/* 2. Side Panel Node Inspector (Right) */}
+      {isDetailsOpen && (
+        <div className="w-full lg:w-80 h-full bg-white border-l border-slate-200 shadow-xl overflow-y-auto shrink-0 z-20">
           <NodeDetails
-            data={selectedNodeDetails}
+            nodeId={selectedNodeId}
+            details={selectedNodeDetails}
             onClose={() => setIsDetailsOpen(false)}
-            onAskQuestion={(question) => {
-              alert(`Omni AI Agent: Processing question "${question}" for ${selectedNodeDetails?.title}...`);
-            }}
           />
         </div>
-        
-        {/* Graph Legend placed at the bottom of the details drawer for clean presentation */}
-        <div className="p-4 border-t border-slate-100 bg-[#f9fafb]">
-          <Legend />
-        </div>
-      </div>
+      )}
 
     </div>
   );
