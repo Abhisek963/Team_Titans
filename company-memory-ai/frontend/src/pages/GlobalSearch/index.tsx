@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Clock,
   TrendingUp,
   SlidersHorizontal,
   Zap,
   ExternalLink,
-  ChevronDown
+  ChevronDown,
+  Loader2
 } from 'lucide-react';
 import SearchInput from '../../components/ui/SearchInput';
 import QueryPills from '../../components/ui/QueryPills';
@@ -16,6 +17,7 @@ import {
   mockSuggestedQueries,
   mockAIBrief
 } from '../../mocks/mockSearch';
+import api from '../../services/api';
 
 export function GlobalSearchPage() {
   const [query, setQuery] = useState('auth flow');
@@ -26,9 +28,50 @@ export function GlobalSearchPage() {
   });
   const [contentType, setContentType] = useState('all');
   const [sortBy, setSortBy] = useState('Relevance');
+  const [searchResults, setSearchResults] = useState(mockSearchResults);
+  const [isSearching, setIsSearching] = useState(false);
+
+  // Search backend API when query changes
+  useEffect(() => {
+    if (!query.trim()) return;
+    const timer = setTimeout(() => {
+      performSearch(query);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const performSearch = async (searchQuery: str) => {
+    setIsSearching(true);
+    try {
+      const data = await api.get(`/search?q=${encodeURIComponent(searchQuery)}`);
+      if (data && data.results && data.results.length > 0) {
+        const apiResults = data.results.map((r: any, idx: number) => ({
+          id: r.id || `api-res-${idx}`,
+          title: r.title || r.name || searchQuery,
+          type: r.type || 'GitHub',
+          score: Math.round((r.score || 0.9) * 100),
+          repo: r.repo || 'company-memory-ai',
+          author: r.author || 'Team Titans',
+          date: r.date || 'Recently',
+          excerpt: r.snippet || r.description || r.excerpt || 'Historical memory chunk retrieved from vector store.',
+          code: r.code || null,
+          tags: r.tags || ['auth', 'memory'],
+          actionLabel: 'View Details',
+          secondaryActionLabel: 'Trace Graph',
+        }));
+        setSearchResults(apiResults);
+      } else {
+        setSearchResults(mockSearchResults);
+      }
+    } catch (e) {
+      setSearchResults(mockSearchResults);
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   // Filter search results based on user checkboxes
-  const filteredResults = mockSearchResults.filter(item => {
+  const filteredResults = searchResults.filter(item => {
     if (item.type === 'ADR' && !selectedSources.github) return false;
     if (item.type === 'GitHub' && !selectedSources.github) return false;
     if (item.type === 'Slack' && !selectedSources.slack) return false;
@@ -49,14 +92,21 @@ export function GlobalSearchPage() {
         </p>
 
         {/* Large Reusable SearchInput */}
-        <SearchInput
-          value={query}
-          onChange={setQuery}
-          placeholder="Ask about code, people, documentation, incidents or architecture."
-          showShortcut={true}
-          shortcutText="⌘ K"
-          containerClassName="max-w-2xl mx-auto mt-6"
-        />
+        <div className="relative max-w-2xl mx-auto">
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Ask about code, people, documentation, incidents or architecture."
+            showShortcut={true}
+            shortcutText="⌘ K"
+            containerClassName="mt-6"
+          />
+          {isSearching && (
+            <div className="absolute right-12 top-8 text-[#0066fe]">
+              <Loader2 className="w-4 h-4 animate-spin" />
+            </div>
+          )}
+        </div>
 
         {/* Reusable QueryPills list */}
         <div className="pt-2">

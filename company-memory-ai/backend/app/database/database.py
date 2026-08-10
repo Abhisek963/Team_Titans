@@ -42,6 +42,8 @@ def get_neo4j_driver() -> Driver:
         _neo4j_driver = GraphDatabase.driver(
             NEO4J_CONFIG["uri"],
             auth=NEO4J_CONFIG["auth"],
+            connection_timeout=3,  # Fail fast when Neo4j is unavailable
+            max_transaction_retry_time=2,
         )
     return _neo4j_driver
 

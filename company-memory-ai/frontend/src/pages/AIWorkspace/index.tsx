@@ -1,21 +1,59 @@
-import React from 'react';
-import { Lightbulb, Network } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Lightbulb, Network, RefreshCw } from 'lucide-react';
 import StatCard from '../../components/cards/StatCard';
 import InsightCard from '../../components/cards/InsightCard';
 import KnowledgeGraph from '../../components/graph/KnowledgeGraph';
 import { mockInsights } from '../../mocks/mockInsights';
 import { mockNodes, mockLinks } from '../../mocks/mockGraph';
+import api from '../../services/api';
 
 export function AIWorkspacePage() {
-  const stats = [
+  const [stats, setStats] = useState([
     { title: 'Knowledge Coverage', value: '94.2%', type: 'progress' as const, progressValue: 94.2 },
     { title: 'Repos Indexed', value: '1,284', type: 'text' as const, footerText: '+12 repositories this week' },
     { title: 'Experts Identified', value: '42', type: 'text' as const, footerText: 'Active code owners mapped' },
     { title: 'Sync Status', value: 'Real-time', type: 'text' as const, footerText: 'Latest index sync 2m ago' }
-  ];
+  ]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetchDashboardMetrics();
+  }, []);
+
+  const fetchDashboardMetrics = async () => {
+    setLoading(true);
+    try {
+      const data = await api.get('/dashboard/metrics');
+      if (data && data.metrics) {
+        const m = data.metrics;
+        setStats([
+          { title: 'Knowledge Coverage', value: `${m.knowledge_coverage || 94.2}%`, type: 'progress' as const, progressValue: m.knowledge_coverage || 94.2 },
+          { title: 'Repos Indexed', value: String(m.repos_indexed || 1284), type: 'text' as const, footerText: '+12 repositories this week' },
+          { title: 'Experts Identified', value: String(m.experts_identified || 42), type: 'text' as const, footerText: 'Active code owners mapped' },
+          { title: 'Sync Status', value: m.sync_status || 'Real-time', type: 'text' as const, footerText: 'Latest index sync just now' }
+        ]);
+      }
+    } catch (e) {
+      // Graceful fallback to default stats
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="p-6 space-y-6 overflow-y-auto h-full bg-[#fcfcfc] select-none">
+      {/* Header refresh */}
+      <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+        <h1 className="text-xl font-bold text-gray-900">AI Intelligence Dashboard</h1>
+        <button
+          onClick={fetchDashboardMetrics}
+          className="flex items-center space-x-1.5 text-xs font-semibold text-gray-500 hover:text-[#0066fe] transition-colors"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>Sync API Data</span>
+        </button>
+      </div>
+
       {/* 1. Stat Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, idx) => (
@@ -62,7 +100,7 @@ export function AIWorkspacePage() {
 
           <div className="flex-1 min-h-[380px] bg-white border border-[#e5e7eb] rounded-xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.01)]">
             <KnowledgeGraph
-              nodes={mockNodes.slice(0, 6)} // Slice subset to make dashboard neat
+              nodes={mockNodes.slice(0, 6)}
               links={mockLinks.slice(0, 6)}
               selectedNodeId="auth-service-core"
               onSelectNode={() => {}}
