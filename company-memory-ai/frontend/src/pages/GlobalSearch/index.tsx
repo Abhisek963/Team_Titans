@@ -40,7 +40,7 @@ export function GlobalSearchPage() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const performSearch = async (searchQuery: str) => {
+  const performSearch = async (searchQuery: string) => {
     setIsSearching(true);
     try {
       const data = await api.get(`/search?q=${encodeURIComponent(searchQuery)}`);
