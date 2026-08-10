@@ -55,23 +55,38 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Root welcome & API status endpoint
+@app.get("/", tags=["Root"])
+async def root():
+    return {
+        "status": "online",
+        "title": settings.PROJECT_NAME,
+        "version": settings.VERSION,
+        "frontend_url": "http://localhost:5173",
+        "documentation_url": "http://localhost:8000/docs",
+        "api_v1_base": "http://localhost:8000/api/v1"
+    }
+
 # Healthcheck endpoint
 @app.get("/api/health", tags=["Health"])
+@app.get("/api/v1/health", tags=["Health"])
 async def health_check():
     return {"status": "healthy"}
 
-# Include all feature routers under /api/v1
-app.include_router(auth.router, prefix=settings.API_V1_STR)
-app.include_router(dashboard.router, prefix=settings.API_V1_STR)
-app.include_router(upload.router, prefix=settings.API_V1_STR)
-app.include_router(chat.router, prefix=settings.API_V1_STR)
-app.include_router(github.router, prefix=settings.API_V1_STR)
-app.include_router(slack.router, prefix=settings.API_V1_STR)
-app.include_router(email.router, prefix=settings.API_V1_STR)
-app.include_router(graph.router, prefix=settings.API_V1_STR)
-app.include_router(search.router, prefix=settings.API_V1_STR)
-app.include_router(app_settings.router, prefix=settings.API_V1_STR)
-app.include_router(users.router, prefix=settings.API_V1_STR)
+# Include all feature routers under /api/v1 and /api
+for prefix in [settings.API_V1_STR, "/api"]:
+    app.include_router(auth.router, prefix=prefix)
+    app.include_router(dashboard.router, prefix=prefix)
+    app.include_router(upload.router, prefix=prefix)
+    app.include_router(chat.router, prefix=prefix)
+    app.include_router(github.router, prefix=prefix)
+    app.include_router(slack.router, prefix=prefix)
+    app.include_router(email.router, prefix=prefix)
+    app.include_router(graph.router, prefix=prefix)
+    app.include_router(search.router, prefix=prefix)
+    app.include_router(app_settings.router, prefix=prefix)
+    app.include_router(users.router, prefix=prefix)
+
 
 # Aliases for root endpoint mapping
 @app.get(f"{settings.API_V1_STR}/activity", tags=["Dashboard & Feed"])

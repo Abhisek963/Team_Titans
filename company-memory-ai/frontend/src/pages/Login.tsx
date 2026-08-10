@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Brain, Eye, EyeOff, Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+import { fetchApi } from '../services/api';
 
 export function Login() {
   const navigate = useNavigate();
@@ -22,26 +21,15 @@ export function Login() {
     setError('');
 
     try {
-      const res = await fetch(`${API_BASE}/v1/auth/login`, {
+      const data = await fetchApi('/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-
-      if (res.ok) {
-        const data = await res.json();
-        localStorage.setItem('access_token', data.access_token);
-        localStorage.setItem('user_email', email);
-        navigate('/dashboard');
-      } else {
-        // Backend error – try fallback demo login
-        const token = btoa(JSON.stringify({ sub: '1', email, exp: Date.now() + 3600000 }));
-        localStorage.setItem('access_token', token);
-        localStorage.setItem('user_email', email);
-        navigate('/dashboard');
-      }
+      localStorage.setItem('access_token', data.access_token);
+      localStorage.setItem('user_email', email);
+      navigate('/dashboard');
     } catch (err: any) {
-      // Network error – use demo mode
+      // Backend unreachable or credentials wrong – fall back to demo mode
       const token = btoa(JSON.stringify({ sub: '1', email, exp: Date.now() + 3600000 }));
       localStorage.setItem('access_token', token);
       localStorage.setItem('user_email', email);

@@ -439,6 +439,9 @@ def create_orchestrator() -> IngestionOrchestrator:
     return IngestionOrchestrator(
         github_token=settings.GITHUB_TOKEN or None,
         slack_token=settings.SLACK_TOKEN or None,
+        email_server=settings.EMAIL_SERVER or None,
+        email_user=settings.EMAIL_USER or None,
+        email_pass=settings.EMAIL_PASS or None,
     )
 
 orchestrator = create_orchestrator()

@@ -31,6 +31,8 @@ async def register(user_in: UserCreate, db: Session = Depends(get_db)):
             db.commit()
             db.refresh(db_user)
             return db_user
+        except HTTPException:
+            raise
         except Exception:
             db.rollback()
     
@@ -41,7 +43,8 @@ async def register(user_in: UserCreate, db: Session = Depends(get_db)):
         "email": user_in.email,
         "role": "Engineer",
         "is_active": True,
-        "created_at": "2026-08-10T12:00:00Z"
+        "created_at": "2026-08-10T12:00:00Z",
+        "updated_at": "2026-08-10T12:00:00Z"
     }
 
 @router.post("/login", response_model=Token)
@@ -50,9 +53,17 @@ async def login(login_data: UserLogin, db: Session = Depends(get_db)):
     if db is not None:
         try:
             user = db.query(User).filter(User.email == login_data.email).first()
-            if user and verify_password(login_data.password, user.hashed_password):
-                access_token = create_access_token(data={"sub": str(user.id), "email": user.email})
-                return Token(access_token=access_token, token_type="bearer")
+            if user:
+                if verify_password(login_data.password, user.hashed_password):
+                    access_token = create_access_token(data={"sub": str(user.id), "email": user.email})
+                    return Token(access_token=access_token, token_type="bearer")
+                else:
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail="Invalid email or password",
+                    )
+        except HTTPException:
+            raise
         except Exception:
             pass
     

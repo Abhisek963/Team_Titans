@@ -5,6 +5,7 @@ router = APIRouter(tags=["Dashboard & Feed"])
 
 @router.get("/dashboard")
 @router.get("/dashboard/")
+@router.get("/dashboard/metrics")
 async def get_dashboard_metrics():
     return {
         "status": "success",

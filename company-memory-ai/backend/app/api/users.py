@@ -1,26 +1,24 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from typing import Optional, List
+from typing import Optional, List, Any
 
 from app.models.user import User
 from app.schemas.user import UserResponse
-from app.auth.jwt import get_current_user
+from app.auth.jwt import get_current_user, require_current_user
 
 router = APIRouter(prefix="/users", tags=["Admin Users"])
 
 @router.get("/me", response_model=UserResponse)
-async def get_current_user_info(current_user: Optional[User] = Depends(get_current_user)):
+async def get_current_user_info(current_user: Any = Depends(require_current_user)):
     """Retrieves current authenticated user's profile details."""
-    if current_user and isinstance(current_user, User):
+    if isinstance(current_user, User):
+        return current_user
+    if isinstance(current_user, dict):
         return current_user
     
-    return {
-        "id": 1,
-        "name": "Abhisek Member 3",
-        "email": "member3@vibeforge.ai",
-        "role": "Lead Architect",
-        "is_active": True,
-        "created_at": "2026-08-10T12:00:00Z"
-    }
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+    )
 
 @router.get("/")
 @router.get("")

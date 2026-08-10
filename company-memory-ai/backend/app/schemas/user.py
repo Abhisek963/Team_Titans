@@ -17,7 +17,7 @@ class UserResponse(BaseSchema):
     name: str
     email: EmailStr
     created_at: datetime
-    updated_at: datetime
+    updated_at: Optional[datetime] = None
 
 class Token(BaseModel):
     access_token: str

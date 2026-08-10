@@ -1,14 +1,15 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Body
 from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/search", tags=["Search"])
 
-@router.get("/")
-@router.get("")
-async def search_memory(
-    q: str = Query("", description="Search query term"),
-    category: Optional[str] = Query("all", description="Category filter: all, commits, slack, docs, emails")
-):
+class SearchRequest(BaseModel):
+    q: Optional[str] = Field(default="", description="Search query term")
+    query: Optional[str] = Field(default=None, description="Alias for search query term")
+    category: Optional[str] = Field(default="all", description="Category filter: all, commits, slack, docs, emails")
+
+def perform_search(q: str, category: Optional[str]) -> Dict[str, Any]:
     query_str = q.strip().lower()
     
     mock_results = [
@@ -70,3 +71,25 @@ async def search_memory(
         "total": len(results),
         "results": results
     }
+
+@router.get("/")
+@router.get("")
+async def search_memory_get(
+    q: str = Query("", description="Search query term"),
+    category: Optional[str] = Query("all", description="Category filter: all, commits, slack, docs, emails")
+):
+    return perform_search(q=q, category=category)
+
+@router.post("/")
+@router.post("")
+async def search_memory_post(
+    req: Optional[SearchRequest] = Body(None),
+    q: Optional[str] = Query(None),
+    category: Optional[str] = Query(None)
+):
+    query_text = (req.query or req.q) if req else ""
+    if not query_text and q:
+        query_text = q
+    cat = (req.category if req and req.category != "all" else None) or category or "all"
+    return perform_search(q=query_text or "", category=cat)
+
